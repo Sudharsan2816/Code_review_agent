@@ -52,11 +52,18 @@ def _build_prompt(pr_diff: PRDiff) -> str:
 class ReviewService:
     """Orchestrates the end-to-end code review pipeline."""
 
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        github: GitHubService | None = None,
+        llm: BaseLLMClient | None = None,
+        db: DatabaseService | None = None,
+    ) -> None:
+        # Each dependency can be injected (tests, the offline demo); otherwise the
+        # real GitHub, LLM and MongoDB clients are built from settings.
         self._settings = get_settings()
-        self._github = GitHubService()
-        self._llm = _build_llm_client()
-        self._db = DatabaseService()
+        self._github = github or GitHubService()
+        self._llm = llm or _build_llm_client()
+        self._db = db or DatabaseService()
 
     async def run_review(
         self,

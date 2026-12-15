@@ -71,7 +71,8 @@ async def health_check():
     return {
         "status": "ok",
         "version": "1.0.0",
-        "provider": settings.llm_provider,
+        "provider": "scripted-demo" if settings.demo_mode else settings.llm_provider,
+        "demo_mode": settings.demo_mode,
         "api_auth_configured": bool(settings.api_auth_token),
         "webhook_secret_configured": bool(settings.github_webhook_secret),
     }
@@ -83,4 +84,5 @@ async def _startup():
     logger.info(
         f"AI Code Review Agent started | provider={settings.llm_provider} "
         f"| human_approval={settings.require_human_approval}"
+        f"| demo_mode={settings.demo_mode}"
     )

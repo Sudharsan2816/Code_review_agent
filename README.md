@@ -48,13 +48,38 @@ GitHub PR webhook (HMAC verified) / API request (token)
 | `POST` | `/webhook/github` | Receive GitHub pull request webhooks |
 | `GET` | `/health` | Liveness check |
 
+## Quick Demo (no API keys, no MongoDB)
+
+```bash
+pip install -r requirements.txt
+python -m app.demo                 # review the bundled sample PR, node by node
+python -m app.demo --approval      # same, with the human-approval gate holding the comment
+python -m app.demo --live          # use the real LLM configured in .env
+./scripts/demo_server.sh           # the API in demo mode: http://localhost:8000/docs, token demo-token
+python scripts/send_test_webhook.py   # signed webhook; run twice to see dedup
+python scripts/check_keys.py       # one tiny real call per credential in .env: PASS/FAIL
+```
+
+The demo runs the production graph, grounding and verdict logic; only GitHub, the LLM
+answer and MongoDB are replaced by local stand-ins (`app/demo/`). The scripted model
+answer includes two hallucinated findings so grounding can be seen dropping them.
+
+Presenting the project? See [docs/INTERVIEW_GUIDE.md](docs/INTERVIEW_GUIDE.md) for a
+demo run sheet, architecture diagram and likely questions.
+
 ## Run Locally
 
 ```bash
 python -m venv .venv
-.venv\Scripts\activate
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env
+```
+
+Or run the API and MongoDB together with Docker Compose:
+
+```bash
+docker compose up --build          # DEMO_MODE=true docker compose up  for the keyless demo
 ```
 
 Start MongoDB:
@@ -94,6 +119,7 @@ curl -X POST http://localhost:8000/review \
 ## Known Gaps
 
 - Add rate limiting on the API routes.
-- Add Docker Compose for API plus MongoDB.
 - Add linting to CI.
+- Reviews run as in-process background tasks; a job queue would survive restarts.
+- Posts one summary comment; findings already carry verified lines for inline comments.
 

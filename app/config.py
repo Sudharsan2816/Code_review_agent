@@ -55,6 +55,10 @@ class Settings(BaseSettings):
     cors_allowed_origins: str = "http://localhost:8000"
     debug: bool = False
 
+    # Offline demo: serve the bundled sample PR with a scripted LLM and an in-memory
+    # database, so the API runs with no GitHub token, LLM key or MongoDB.
+    demo_mode: bool = False
+
     @property
     def cors_origins(self) -> list[str]:
         """Return the explicitly configured browser origins."""
