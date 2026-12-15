@@ -57,6 +57,7 @@ python -m app.demo --approval      # same, with the human-approval gate holding 
 python -m app.demo --live          # use the real LLM configured in .env
 ./scripts/demo_server.sh           # the API in demo mode: http://localhost:8000/docs, token demo-token
 python scripts/send_test_webhook.py   # signed webhook; run twice to see dedup
+python scripts/check_keys.py       # one tiny real call per credential in .env: PASS/FAIL
 ```
 
 The demo runs the production graph, grounding and verdict logic; only GitHub, the LLM
