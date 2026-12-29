@@ -1,0 +1,45 @@
+--- a/app/orders.py
++++ b/app/orders.py
+@@ -0,0 +1,32 @@
++import sqlite3
++
++import requests
++
++PAYMENT_API_KEY = "pay_live_DEMO_FAKE_KEY_0000"
++
++
++def get_db():
++    return sqlite3.connect("shop.db")
++
++
++def find_orders(customer_name):
++    conn = get_db()
++    query = f"SELECT * FROM orders WHERE customer = '{customer_name}'"
++    return conn.execute(query).fetchall()
++
++
++def order_totals(order_ids):
++    conn = get_db()
++    totals = []
++    for order_id in order_ids:
++        row = conn.execute("SELECT total FROM orders WHERE id = ?", (order_id,)).fetchone()
++        totals.append(row[0])
++    return totals
++
++
++def charge(order_id, amount):
++    try:
++        resp = requests.post("https://payments.example.com/charge", json={"order": order_id, "amount": amount, "key": PAYMENT_API_KEY})
++        return resp.json()
++    except:  # ignore payment errors
++        return None
+
+--- a/README.md
++++ b/README.md
+@@ -1,3 +1,6 @@
+ # Shop API
+ 
+ Small orders service.
++
++## Setup
++Run pip install -r requirments.txt and then start the server.

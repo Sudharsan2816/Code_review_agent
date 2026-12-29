@@ -4,7 +4,7 @@ import hashlib
 import hmac
 from dataclasses import dataclass
 
-from github import Github, GithubException
+from github import Auth, Github, GithubException
 from loguru import logger
 
 from app.config import get_settings
@@ -30,7 +30,12 @@ class GitHubService:
 
     def __init__(self) -> None:
         settings = get_settings()
-        self._gh = Github(settings.github_token)
+        # Without a token, fall back to anonymous access (public repos, lower rate
+        # limit) so the service and its read-only routes still start.
+        token = settings.github_token.strip()
+        self._gh = Github(auth=Auth.Token(token)) if token else Github()
+        if not token:
+            logger.warning("GITHUB_TOKEN is not set: GitHub access is anonymous and posting will fail")
         self._max_diff_chars = settings.max_diff_chars
 
     def fetch_pr_diff(self, repo_name: str, pr_number: int) -> PRDiff:
