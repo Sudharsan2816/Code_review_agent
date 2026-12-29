@@ -62,8 +62,8 @@ async def check_github(s) -> str:
 
     gh = Github(auth=Auth.Token(s.github_token), timeout=int(_TIMEOUT))
     user = await asyncio.to_thread(lambda: gh.get_user().login)
-    remaining = await asyncio.to_thread(lambda: gh.get_rate_limit().resources.core.remaining)
-    return f"authenticated as {user}, {remaining} API calls left this hour"
+    remaining, limit = gh.rate_limiting  # filled in from the headers of the call above
+    return f"authenticated as {user}, {remaining}/{limit} API calls left this hour"
 
 
 async def check_mongodb(s) -> str:
